@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="主題式台灣手語學習系統 MVP — 每日 10 分鐘，從零基礎開始。">
+    <title>台灣手語學習系統</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Taiwan Sign Language Learning</p>
+          <h1>主題式台灣手語學習系統</h1>
+        </div>
+        <nav class="mode-nav" aria-label="主要功能導覽">
+          <button class="mode-button is-active" type="button" data-view="learn">今日學習</button>
+          <button class="mode-button" type="button" data-view="lookup">影片查詢</button>
+          <button class="mode-button" type="button" data-view="practice">上傳辨識</button>
+          <button class="mode-button" type="button" data-view="progress">進度</button>
+        </nav>
+      </header>
+
+      <main>
+
+        <section class="source-note" aria-label="資料來源說明">
+          <strong>影片來源：</strong>本原型使用中正大學「台灣手語線上辭典」已查證詞項影片連結示範學習流程；句子語序轉換為教學輔助推估，正式版需由臺灣手語教師或聾人專家校對。
+        </section>
+
+        <section class="dashboard-strip" aria-label="今日學習摘要">
+          <div>
+            <span>今日主題</span>
+            <strong id="todayTopic">--</strong>
+          </div>
+          <div>
+            <span>今日進度</span>
+            <strong id="todayProgress">0%</strong>
+          </div>
+          <div>
+            <span>明日主題</span>
+            <strong id="tomorrowTopic">--</strong>
+          </div>
+          <div>
+            <span>連續學習</span>
+            <strong id="streakValue">0 天</strong>
+          </div>
+        </section>
+
+        <div class="workspace">
+
+          <!-- 學習路徑側欄 -->
+          <aside class="roadmap-panel" aria-label="主題式學習路徑">
+            <div class="panel-title-row">
+              <h2>從零開始</h2>
+              <span id="pathStep">1/6</span>
+            </div>
+            <div id="pathList" class="path-list"></div>
+          </aside>
+
+          <!-- ── 今日學習 ── -->
+          <section class="view-stage" id="learnView" aria-label="今日學習">
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">每日 10 分鐘任務</p>
+                <h2 id="lessonTitle">--</h2>
+                <p id="lessonGoal" class="lead"></p>
+              </div>
+              <span class="level-chip" id="lessonLevel">入門</span>
+            </div>
+
+            <div class="learn-layout">
+              <section class="video-panel" aria-label="官方影片播放器">
+                <video id="lessonVideo" controls playsinline preload="metadata"></video>
+                <div class="speed-row" role="group" aria-label="播放速度">
+                  <button type="button" data-speed="1">1x</button>
+                  <button type="button" data-speed="0.75">0.75x</button>
+                  <button type="button" data-speed="0.5">0.5x</button>
+                  <button type="button" data-speed="0.25">0.25x</button>
+                  <button type="button" id="pauseVideo">暫停</button>
+                </div>
+              </section>
+
+              <section class="term-panel" aria-label="今日詞彙">
+                <h3>今日詞彙</h3>
+                <div id="termList" class="term-list"></div>
+                <div class="term-detail" id="termDetail" aria-live="polite"></div>
+              </section>
+            </div>
+
+            <div class="mission-row">
+              <button class="primary-action" type="button" id="markWatched">看完影片</button>
+              <button type="button" id="markShadowed">跟做一次</button>
+              <button type="button" id="goPractice">上傳今日練習</button>
+            </div>
+
+            <section class="practice-steps" aria-label="有效學習步驟">
+              <h3>有效學習順序</h3>
+              <ol>
+                <li>先看 1x 完整影片，理解意思與使用情境。</li>
+                <li>用 0.5x 觀察手型、位置、動作、方向與臉部表情。</li>
+                <li>暫停在關鍵動作，跟做 3 次。</li>
+                <li>不看影片錄一次，交給上傳辨識功能評分。</li>
+                <li>明日先複習昨日詞彙，再解鎖下一個主題。</li>
+              </ol>
+            </section>
+
+          </section>
+
+          <!-- ── 影片查詢 ── -->
+          <section class="view-stage is-hidden" id="lookupView" aria-label="句子影片查詢">
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">句子影片查詢</p>
+                <h2>輸入口語句，生成手語學習序列</h2>
+                <p class="lead">系統會拆成可查 TWTSL 的詞彙，依簡化規則排出教學版手語語序，並顯示對應影片。</p>
+              </div>
+              <span class="level-chip">Beta</span>
+            </div>
+
+            <div class="lookup-box">
+              <label for="sentenceInput">輸入句子</label>
+              <div class="lookup-row">
+                <input id="sentenceInput" type="text" value="你好今天吃飽了嗎" placeholder="例如：你好今天吃飽了嗎">
+                <button class="primary-action" type="button" id="runLookup">查詢影片</button>
+              </div>
+              <p class="fine-print">正式產品應串接 TWTSL API 與人工審核語料；原型使用已查證的 TWTSL 詞項示範。</p>
+            </div>
+
+            <section class="order-panel" aria-label="語序轉換結果">
+              <div>
+                <h3>口語拆詞</h3>
+                <div id="spokenTokens" class="chip-row" aria-live="polite"></div>
+              </div>
+              <div>
+                <h3>手語語序建議</h3>
+                <div id="signOrder" class="chip-row" aria-live="polite"></div>
+              </div>
+            </section>
+
+            <div id="lookupResults" class="video-grid" aria-live="polite"></div>
+
+          </section>
+
+          <!-- ── 上傳辨識 ── -->
+          <section class="view-stage is-hidden" id="practiceView" aria-label="上傳辨識">
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">每日學習影片辨識</p>
+                <h2>匯入練習影片，取得評分與修改建議</h2>
+                <p class="lead">此 MVP 先以影片長度、任務完成度與學習流程做可操作評分；正式版會以 MediaPipe landmarks 與序列模型分析動作。</p>
+              </div>
+              <span class="level-chip">MVP 模擬</span>
+            </div>
+
+            <div class="upload-layout">
+              <section class="upload-panel">
+                <label class="file-drop" for="practiceFile">
+                  <strong>選擇今日練習影片</strong>
+                  <span>支援 mp4、mov、webm<br>請錄上半身，手部完整入鏡</span>
+                </label>
+                <input id="practiceFile" type="file" accept="video/*">
+                <video id="practicePreview" controls playsinline></video>
+              </section>
+
+              <section class="score-panel">
+                <div class="score-total">
+                  <span>今日分數</span>
+                  <strong id="practiceScore">--</strong>
+                </div>
+                <div class="metric-row">
+                  <span>清晰度</span>
+                  <meter id="clarityMeter" min="0" max="100" value="0"></meter>
+                  <strong id="clarityScore">0</strong>
+                </div>
+                <div class="metric-row">
+                  <span>節奏</span>
+                  <meter id="rhythmMeter" min="0" max="100" value="0"></meter>
+                  <strong id="rhythmScore">0</strong>
+                </div>
+                <div class="metric-row">
+                  <span>完整度</span>
+                  <meter id="completionMeter" min="0" max="100" value="0"></meter>
+                  <strong id="completionScore">0</strong>
+                </div>
+                <div class="metric-row">
+                  <span>表情</span>
+                  <meter id="expressionMeter" min="0" max="100" value="0"></meter>
+                  <strong id="expressionScore">0</strong>
+                </div>
+                <button class="primary-action" type="button" id="analyzeUpload">開始分析</button>
+              </section>
+            </div>
+
+            <section class="feedback-panel" aria-live="polite">
+              <h3>修改建議</h3>
+              <ul id="practiceFeedback">
+                <li>請先匯入今日練習影片。</li>
+              </ul>
+            </section>
+
+          </section>
+
+          <!-- ── 進度 ── -->
+          <section class="view-stage is-hidden" id="progressView" aria-label="學習進度">
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">學習進度</p>
+                <h2>今日完成度與明日主題</h2>
+                <p class="lead">把學習壓縮成每日可完成的小任務，搭配連續天數、複習排程與下一步提示，降低初學者放棄率。</p>
+              </div>
+              <span class="level-chip" id="xpChip">0 XP</span>
+            </div>
+
+            <div class="progress-layout">
+              <section class="today-card">
+                <h3>今日進度</h3>
+                <div class="large-percent" id="largeProgress" aria-live="polite">0%</div>
+                <div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                  <span id="todayBar" style="width:0%"></span>
+                </div>
+                <p id="todayStatus">完成觀看與跟做後，進度會自動更新。</p>
+              </section>
+
+              <section class="tomorrow-card">
+                <h3>明日要學</h3>
+                <strong id="tomorrowTitle">--</strong>
+                <p id="tomorrowGoal">--</p>
+                <div id="tomorrowTerms" class="chip-row"></div>
+              </section>
+            </div>
+
+            <section class="review-panel">
+              <h3>複習排程</h3>
+              <div id="reviewList" class="review-list"></div>
+            </section>
+
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
